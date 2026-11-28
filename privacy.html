@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="VibeBook Privacy Policy — what data the app collects, and what it never collects.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<title>VibeBook — Privacy Policy</title>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img src="logo.svg" alt="VibeBook logo">
+    <span class="brand-name"><span data-app-name>VibeBook</span></span>
+  </a>
+  <nav class="main-nav" aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="browse.html">Find a DJ</a>
+    <a href="privacy.html" class="active">Privacy</a>
+  </nav>
+  <div class="auth-area">
+    <span id="auth-label" class="auth-label"></span>
+    <button id="auth-btn" class="btn secondary" type="button">Sign in with Pi</button>
+  </div>
+</header>
+
+<div id="pi-banner" class="pi-banner" role="status"></div>
+
+<main class="container policy">
+  <h1 data-page-title="Privacy Policy">Privacy Policy</h1>
+  <p class="muted">Last updated: 28 November 2026. VibeBook is a Pi Next Hackathon entry.</p>
+
+  <h2>1. What VibeBook is</h2>
+  <p>VibeBook helps you find a DJ for your event and pay a booking deposit in Pi. You sign in with your Pi account. VibeBook does not run its own accounts, passwords, or email logins.</p>
+
+  <h2>2. What we collect — and why</h2>
+  <ul>
+    <li><strong>Your Pi username and Pi user ID</strong> — only when you sign in with Pi. Used to show who is signed in and to attach bookings to you. This comes from Pi Authentication; VibeBook does not ask for it separately.</li>
+    <li><strong>Booking details you enter</strong> — event date, event type, hours, venue or area, and any notes you write for the DJ. Used only to create and show your booking.</li>
+    <li><strong>Payment details</strong> — the deposit amount, the Pi payment identifier, and the blockchain transaction ID. Used only to confirm your deposit.</li>
+  </ul>
+  <p>In this first version, bookings are stored on your own device (in your browser's local storage) and are not sent to a VibeBook server, because there is no VibeBook server yet. When a server is added, this policy will be updated before any booking data leaves your device.</p>
+
+  <h2>3. What we never collect</h2>
+  <ul>
+    <li>We never ask for your email address, phone number, or password.</li>
+    <li>We never ask for your Pi wallet passphrase, seed phrase, or private key. Nobody at VibeBook will ever ask you for these — anyone who does is not us.</li>
+    <li>We do not run advertising trackers and we do not sell data. There is no data to sell.</li>
+    <li>We do not collect location data beyond the venue or area you type into a booking yourself.</li>
+  </ul>
+
+  <h2>4. Pi sign-in and Pi payments</h2>
+  <p>Sign-in and payments run through Pi Network's own systems (Pi Authentication and the Pi SDK). When you pay a deposit, the payment is processed by Pi and recorded on the Pi blockchain. VibeBook never sees your Pi wallet credentials. Pi's own privacy terms apply to the Pi sign-in and payment steps.</p>
+
+  <h2>5. Your bookings</h2>
+  <p>Your bookings live in your browser on your device. Clearing your browser data removes them. If you book a DJ, the DJ sees the booking details you entered (date, event type, venue, notes) so they can prepare for your event.</p>
+
+  <h2>6. Children</h2>
+  <p>VibeBook is for people who can hold a Pi account and make a booking. It is not aimed at children.</p>
+
+  <h2>7. Changes to this policy</h2>
+  <p>If VibeBook adds a server, accounts, or new data collection, this page will be updated first, and the "Last updated" date above will change.</p>
+
+  <h2>8. Contact</h2>
+  <p>Questions about this policy or your bookings can be raised through the VibeBook app's booking flow. There is no email contact — VibeBook does not collect email addresses.</p>
+</main>
+
+<footer class="site-footer">
+  <span data-app-name>VibeBook</span> — a Pi Next Hackathon entry. Book a DJ. Pay in Pi.<br>
+  <a href="index.html">Home</a> · <a href="browse.html">Find a DJ</a>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="pi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
