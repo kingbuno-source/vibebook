@@ -96,25 +96,35 @@ script is the only external load, and it is Pi's own).
 | Demo video (≤3 min, public YouTube) | TODO — Week 4 |
 | Hosting + console submission | TODO — Week 5 |
 
-## TODO — exact steps Kingz must do in the Developer Web Console
+## Console status (updated Phase 2, Nov 28, 2026 — registration DONE)
 
-Kingz does this on his phone in Pi Browser (Muse cannot do it for him):
+- **Registered solo as @kingz247, region Nigeria** — console showed
+  "We're in! You are registered for Pi Next."
+- **VibeBook is a Staging (Testnet) app, App ID
+  `6b0b4b26b7bfda3a99cbe179`** (dev URL `http://localhost:8000`).
+  A Server API Key exists in the console (never printed, never in chat
+  or code — it goes into the backend host's environment only).
+- **Registration ≠ entry.** The Hackathon page shows "0 of 3 apps
+  entered"; Testnet apps can't be entered. Remaining console steps
+  (Kingz, on his phone in Pi Browser):
+  1. Host the app (GitHub Pages — see below) and set the **Production URL**.
+  2. Upload the **app icon** (`icon-1024.png`, 1024×1024) in the app settings.
+  3. Connect the **app wallet** (to receive Pi deposits — needs Kingz's say-so).
+  4. Switch the app to **Mainnet** + submit the listing for review.
+  5. Add the demo video link and complete the final submission
+     before **Jan 5, 2027 11:59 PM PST**.
 
-1. Open **Pi Browser** → go to the **Developer Web Console**
-   (`developers.minepi.com`) → sign in with his Pi account.
-2. **Register the app**: create a new app named **VibeBook** (exact name
-   matters — it must match `config.js` `appName`). This produces:
-   - an **App ID**, and
-   - a **Server API Key**.
-3. Under the **Hackathon** tab, **register for Pi Next** (solo team — just
-   him). Note the registration confirmation.
-4. In the app settings, set the **development URL** (for sandbox testing)
-   and later the **production URL** (where VibeBook is hosted). The sandbox
-   environment is `https://sandbox.minepi.com`.
-5. Send Muse the **App ID** and the **Server API Key** — the key goes into
-   the backend's environment (never into client-side code, never into chat
-   in full; Muse will store it via the secure route when the backend is
-   built). Also send the registered app URL.
+## Hosting
+
+- **Static app (this repo): GitHub Pages** — enable it in the repo
+  Settings → Pages → Source: Deploy from a branch → branch `main`,
+  folder `/ (root)`. Live URL will be
+  `https://kingbuno-source.github.io/vibebook/`. (The Pages API could
+  not be enabled from the command line — the GitHub token has no Pages
+  permission — so this one click is manual.)
+- **Backend (`server/`): Render free tier** — see `server/README.md`
+  for the exact steps. Set `PI_SERVER_API_KEY` in Render's environment,
+  then set `backendUrl` in `config.js` to the Render URL.
 
 ## TODO — backend (Phase 2, DONE Nov 28, 2026 — live test still blocked on the key)
 
