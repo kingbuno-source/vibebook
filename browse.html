@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Browse DJs on VibeBook. Filter by city and genre, compare rates, and book with a Pi deposit.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<title>VibeBook — Find a DJ</title>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img src="logo.svg" alt="VibeBook logo">
+    <span class="brand-name"><span data-app-name>VibeBook</span></span>
+  </a>
+  <nav class="main-nav" aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="browse.html" class="active">Find a DJ</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
+  <div class="auth-area">
+    <span id="auth-label" class="auth-label"></span>
+    <button id="auth-btn" class="btn secondary" type="button">Sign in with Pi</button>
+  </div>
+</header>
+
+<div id="pi-banner" class="pi-banner" role="status"></div>
+
+<main class="container">
+  <h1 data-page-title="Find a DJ">Find a DJ</h1>
+  <p class="muted">Every DJ shows their city, genres, event rate and deposit. Pick one to see sets, open dates and book.</p>
+
+  <div class="filters" role="search" aria-label="Filter DJs">
+    <label>City
+      <select id="filter-city">
+        <option value="">All cities</option>
+      </select>
+    </label>
+    <label>Genre
+      <select id="filter-genre">
+        <option value="">All genres</option>
+      </select>
+    </label>
+    <label>Search
+      <input id="filter-text" type="search" placeholder="Name or keyword" autocomplete="off">
+    </label>
+  </div>
+
+  <div id="dj-list" class="dj-grid" aria-live="polite"></div>
+  <p id="no-results" class="muted" hidden>No DJs match those filters. Try clearing the search.</p>
+</main>
+
+<footer class="site-footer">
+  <span data-app-name>VibeBook</span> — a Pi Next Hackathon entry. Book a DJ. Pay in Pi.<br>
+  <a href="privacy.html">Privacy Policy</a> · <a href="index.html">Home</a>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="pi.js"></script>
+<script src="app.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const citySel = document.getElementById("filter-city");
+    const genreSel = document.getElementById("filter-genre");
+    const textInput = document.getElementById("filter-text");
+    const list = document.getElementById("dj-list");
+    const noResults = document.getElementById("no-results");
+
+    allCities().forEach((c) => {
+      const o = document.createElement("option");
+      o.value = c; o.textContent = c;
+      citySel.appendChild(o);
+    });
+    allGenres().forEach((g) => {
+      const o = document.createElement("option");
+      o.value = g; o.textContent = g;
+      genreSel.appendChild(o);
+    });
+
+    function render() {
+      const city = citySel.value;
+      const genre = genreSel.value;
+      const q = textInput.value.trim().toLowerCase();
+      const filtered = VIBEBOOK_DJS.filter((dj) => {
+        if (city && dj.city !== city) return false;
+        if (genre && !dj.genres.includes(genre)) return false;
+        if (q) {
+          const hay = (dj.name + " " + dj.tagline + " " + dj.city + " " + dj.genres.join(" ")).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      list.innerHTML = filtered.map((dj) => VibeBookApp.djCard(dj)).join("");
+      noResults.hidden = filtered.length > 0;
+    }
+
+    citySel.addEventListener("change", render);
+    genreSel.addEventListener("change", render);
+    textInput.addEventListener("input", render);
+    render();
+  });
+</script>
+</body>
+</html>
