@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="DJ profile on VibeBook — sets, rates, availability, and booking with a Pi deposit.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<title>VibeBook — DJ profile</title>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img src="logo.svg" alt="VibeBook logo">
+    <span class="brand-name"><span data-app-name>VibeBook</span></span>
+  </a>
+  <nav class="main-nav" aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="browse.html">Find a DJ</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
+  <div class="auth-area">
+    <span id="auth-label" class="auth-label"></span>
+    <button id="auth-btn" class="btn secondary" type="button">Sign in with Pi</button>
+  </div>
+</header>
+
+<div id="pi-banner" class="pi-banner" role="status"></div>
+
+<main class="container">
+  <div id="dj-profile"></div>
+  <div id="dj-not-found" hidden>
+    <h1>DJ not found</h1>
+    <p class="muted">That DJ profile does not exist or is no longer listed.</p>
+    <p><a class="btn" href="browse.html">Browse all DJs</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <span data-app-name>VibeBook</span> — a Pi Next Hackathon entry. Book a DJ. Pay in Pi.<br>
+  <a href="privacy.html">Privacy Policy</a> · <a href="browse.html">Find a DJ</a>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="pi.js"></script>
+<script src="app.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const params = new URLSearchParams(window.location.search);
+    const dj = getDjById(params.get("id") || "");
+    const host = document.getElementById("dj-profile");
+    const notFound = document.getElementById("dj-not-found");
+    if (!dj) {
+      host.hidden = true;
+      notFound.hidden = false;
+      document.title = VIBEBOOK_CONFIG.appName + " — DJ not found";
+      return;
+    }
+
+    document.title = VIBEBOOK_CONFIG.appName + " — " + dj.name;
+    const initials = dj.name.replace(/^DJ\s+/i, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+    const ratingHtml = dj.rating == null
+      ? "<span class='muted'>New on VibeBook — no reviews yet</span>"
+      : "<span class='stars'>★ " + dj.rating.toFixed(1) + "</span> <span class='muted'>(" + dj.reviews + " reviews)</span>";
+    const badges =
+      (dj.anchor ? "<span class='badge anchor'>Anchor DJ</span>" : "") +
+      (dj.demo ? "<span class='badge demo'>Demo listing</span>" : "");
+    const deposit = depositForRate(dj.ratePi);
+    const nextDates = nextAvailableDates(dj, 5);
+
+    host.innerHTML =
+      "<div class='profile-head'>" +
+        "<div class='dj-avatar large' aria-hidden='true'>" + VibeBookApp.esc(initials) + "</div>" +
+        "<div><h1>" + VibeBookApp.esc(dj.name) + " " + badges + "</h1>" +
+        "<p class='muted'>" + VibeBookApp.esc(dj.city) + ", " + VibeBookApp.esc(dj.state) + ", " + VibeBookApp.esc(dj.country) + " · " + VibeBookApp.esc(dj.handle) + "</p>" +
+        "<p>" + VibeBookApp.esc(dj.tagline) + "</p>" +
+        "<p class='chips'>" + dj.genres.map((g) => "<span class='chip'>" + VibeBookApp.esc(g) + "</span>").join("") + "</p>" +
+        "<p>" + ratingHtml + "</p></div>" +
+      "</div>" +
+      "<div class='detail-grid'><div>" +
+        "<h2>About</h2><p>" + VibeBookApp.esc(dj.bio) + "</p>" +
+        "<h2>Services</h2><p class='chips'>" + dj.services.map((s) => "<span class='chip'>" + VibeBookApp.esc(s) + "</span>").join("") + "</p>" +
+        "<h2>Sets</h2>" +
+        "<ul class='set-list'>" + dj.sets.map((s) =>
+          "<li><strong>" + VibeBookApp.esc(s.name) + "</strong><br><span class='muted'>" + VibeBookApp.esc(s.desc) + "</span></li>").join("") + "</ul>" +
+        "<p class='muted small'>" + VibeBookApp.esc(dj.setsNote) + "</p>" +
+        "<h2>Availability</h2>" +
+        "<p>Next open dates: <strong>" + nextDates.map((d) => VibeBookApp.formatDate(d)).join(", ") + "</strong></p>" +
+        (dj.unavailableDates.length
+          ? "<p class='muted small'>Already booked: " + dj.unavailableDates.map((d) => VibeBookApp.formatDate(d)).join(", ") + "</p>"
+          : "") +
+      "</div>" +
+      "<aside class='card price-box' aria-label='Booking summary'>" +
+        "<p class='big-price'>" + VibeBookApp.formatPi(dj.ratePi) + " <span class='muted small'>/ event</span></p>" +
+        "<p class='muted small'>" + VibeBookApp.esc(dj.rateNote) + "</p>" +
+        "<table class='summary-table'><tbody>" +
+        "<tr><td>Event rate</td><td>" + VibeBookApp.formatPi(dj.ratePi) + "</td></tr>" +
+        "<tr><td>Deposit due now (20%)</td><td>" + VibeBookApp.formatPi(deposit) + "</td></tr>" +
+        "<tr><td>Balance on the day</td><td>" + VibeBookApp.formatPi(dj.ratePi - deposit) + "</td></tr>" +
+        "</tbody></table>" +
+        "<p><a class='btn big' href='book.html?dj=" + encodeURIComponent(dj.id) + "'>Book " + VibeBookApp.esc(dj.name) + "</a></p>" +
+        "<p class='muted small'>Deposit paid in Pi. Pi sign-in required to pay — no email, no card.</p>" +
+      "</aside></div>";
+  });
+</script>
+</body>
+</html>
