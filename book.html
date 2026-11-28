@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Book a DJ on VibeBook — pick a date and pay your deposit in Pi.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<title>VibeBook — Book a DJ</title>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img src="logo.svg" alt="VibeBook logo">
+    <span class="brand-name"><span data-app-name>VibeBook</span></span>
+  </a>
+  <nav class="main-nav" aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="browse.html">Find a DJ</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
+  <div class="auth-area">
+    <span id="auth-label" class="auth-label"></span>
+    <button id="auth-btn" class="btn secondary" type="button">Sign in with Pi</button>
+  </div>
+</header>
+
+<div id="pi-banner" class="pi-banner" role="status"></div>
+
+<main class="container">
+  <div id="book-flow"></div>
+  <div id="book-not-found" hidden>
+    <h1>DJ not found</h1>
+    <p class="muted">That DJ profile does not exist or is no longer listed.</p>
+    <p><a class="btn" href="browse.html">Browse all DJs</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <span data-app-name>VibeBook</span> — a Pi Next Hackathon entry. Book a DJ. Pay in Pi.<br>
+  <a href="privacy.html">Privacy Policy</a> · <a href="browse.html">Find a DJ</a>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="pi.js"></script>
+<script src="app.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const params = new URLSearchParams(window.location.search);
+    const dj = getDjById(params.get("dj") || "");
+    const host = document.getElementById("book-flow");
+    const notFound = document.getElementById("book-not-found");
+    if (!dj) {
+      host.hidden = true;
+      notFound.hidden = false;
+      document.title = VIBEBOOK_CONFIG.appName + " — DJ not found";
+      return;
+    }
+    document.title = VIBEBOOK_CONFIG.appName + " — Book " + dj.name;
+
+    const deposit = depositForRate(dj.ratePi);
+    const minDate = new Date();
+    minDate.setDate(minDate.getDate() + VIBEBOOK_CONFIG.booking.minDaysAhead);
+    const minIso = minDate.toISOString().slice(0, 10);
+    let details = null;   // step-1 form values
+    let bookingRef = null;
+
+    function stepIndicator(step) {
+      const labels = ["1 · Event details", "2 · Review & deposit", "3 · Confirmed"];
+      return "<div class='steps-indicator'>" + labels.map((l, i) =>
+        "<span class='" + (i + 1 === step ? "on" : i + 1 < step ? "done" : "") + "'>" + l + "</span>").join("") + "</div>";
+    }
+
+    function renderStep1() {
+      host.innerHTML =
+        stepIndicator(1) +
+        "<h1>Book " + VibeBookApp.esc(dj.name) + "</h1>" +
+        "<p class='muted'>" + VibeBookApp.esc(dj.city) + ", " + VibeBookApp.esc(dj.state) + " · Event rate " + VibeBookApp.formatPi(dj.ratePi) + " · Deposit " + VibeBookApp.formatPi(deposit) + " (20%)</p>" +
+        "<form id='details-form' novalidate>" +
+        "<label for='f-date'>Event date</label>" +
+        "<input id='f-date' type='date' min='" + minIso + "' required>" +
+        "<p class='field-hint'>Earliest bookable date is tomorrow. Already booked: " + (dj.unavailableDates.length ? dj.unavailableDates.map((d) => VibeBookApp.formatDate(d)).join(", ") : "none") + ".</p>" +
+        "<p class='field-error' id='err-date'></p>" +
+        "<label for='f-type'>Event type</label>" +
+        "<select id='f-type'><option>Party</option><option>Wedding</option><option>Club night</option><option>Corporate event</option><option>Other</option></select>" +
+        "<label for='f-hours'>Hours</label>" +
+        "<select id='f-hours'><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select>" +
+        "<label for='f-venue'>Venue / area</label>" +
+        "<input id='f-venue' type='text' maxlength='120' placeholder='e.g. Event hall, Ado-Ekiti' required>" +
+        "<p class='field-error' id='err-venue'></p>" +
+        "<label for='f-notes'>Notes for the DJ <span class='muted'>(optional)</span></label>" +
+        "<textarea id='f-notes' rows='3' maxlength='500' placeholder='Music you want, start time, anything else'></textarea>" +
+        "<p style='margin-top:18px'><button class='btn big' type='submit'>Review booking</button> " +
+        "<a class='btn secondary' href='dj.html?id=" + encodeURIComponent(dj.id) + "'>Back to profile</a></p>" +
+        "</form>";
+
+      document.getElementById("details-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const date = document.getElementById("f-date").value;
+        const venue = document.getElementById("f-venue").value.trim();
+        let ok = true;
+        document.getElementById("err-date").textContent = "";
+        document.getElementById("err-venue").textContent = "";
+        if (!date) {
+          document.getElementById("err-date").textContent = "Pick an event date.";
+          ok = false;
+        } else if (date < minIso) {
+          document.getElementById("err-date").textContent = "That date is in the past — pick tomorrow or later.";
+          ok = false;
+        } else if (isDateUnavailable(dj, date)) {
+          document.getElementById("err-date").textContent = dj.name + " is already booked on that date. Pick another day.";
+          ok = false;
+        }
+        if (!venue) {
+          document.getElementById("err-venue").textContent = "Add a venue or area.";
+          ok = false;
+        }
+        if (!ok) return;
+        details = {
+          date,
+          type: document.getElementById("f-type").value,
+          hours: document.getElementById("f-hours").value,
+          venue,
+          notes: document.getElementById("f-notes").value.trim(),
+        };
+        renderStep2();
+      });
+    }
+
+    function renderStep2() {
+      const session = PiIntegration.getSession();
+      const env = PiIntegration.environment();
+      const demo = !PiIntegration.PiBackend.isConfigured();
+      host.innerHTML =
+        stepIndicator(2) +
+        "<h1>Review &amp; deposit</h1>" +
+        "<div class='card'><table class='summary-table'><tbody>" +
+        "<tr><td>DJ</td><td>" + VibeBookApp.esc(dj.name) + " (" + VibeBookApp.esc(dj.city) + ")</td></tr>" +
+        "<tr><td>Event date</td><td>" + VibeBookApp.formatDate(details.date) + "</td></tr>" +
+        "<tr><td>Event type</td><td>" + VibeBookApp.esc(details.type) + " · " + VibeBookApp.esc(details.hours) + " hours</td></tr>" +
+        "<tr><td>Venue</td><td>" + VibeBookApp.esc(details.venue) + "</td></tr>" +
+        (details.notes ? "<tr><td>Notes</td><td>" + VibeBookApp.esc(details.notes) + "</td></tr>" : "") +
+        "<tr><td>Event rate</td><td>" + VibeBookApp.formatPi(dj.ratePi) + "</td></tr>" +
+        "<tr><td>Deposit due now (20%)</td><td>" + VibeBookApp.formatPi(deposit) + "</td></tr>" +
+        "<tr><td>Balance on the day</td><td>" + VibeBookApp.formatPi(dj.ratePi - deposit) + "</td></tr>" +
+        "</tbody></table></div>" +
+        "<p class='muted'>Signed in as: <strong id='sign-state'>" + (session ? VibeBookApp.esc(session.guest ? "Guest (preview)" : "@" + session.username) : "Not signed in") + "</strong></p>" +
+        (env === "web-preview"
+          ? "<p class='muted small'>You are in a normal browser (PiNet preview). Pi sign-in and real Pi payments need Pi Browser — the deposit below runs as a clearly-labelled demo and moves no real Pi.</p>"
+          : "") +
+        "<p class='status-line' id='pay-status'></p>" +
+        "<p><button id='pay-btn' class='btn big' type='button'>Pay deposit — " + VibeBookApp.formatPi(deposit) + "</button> " +
+        "<button id='back-btn' class='btn secondary' type='button'>Back</button></p>" +
+        (demo ? "<p><span class='demo-badge'>Demo mode — no real Pi moves</span></p>" : "") +
+        "<p class='muted small'>By paying you agree the deposit is held for " + VibeBookApp.esc(dj.name) + " against your event on " + VibeBookApp.formatDate(details.date) + ". See the Privacy Policy for what data this booking stores.</p>";
+
+      document.getElementById("back-btn").onclick = renderStep1;
+      document.getElementById("pay-btn").onclick = async () => {
+        const payBtn = document.getElementById("pay-btn");
+        const statusEl = document.getElementById("pay-status");
+        payBtn.disabled = true;
+        payBtn.textContent = "Processing…";
+        let session = PiIntegration.getSession();
+        if (!session) {
+          statusEl.textContent = "Signing you in with Pi…";
+          session = await PiIntegration.signIn();
+          if (!session) {
+            statusEl.textContent = "Sign-in was cancelled. Try again when ready.";
+            statusEl.className = "status-line err";
+            payBtn.disabled = false;
+            payBtn.textContent = "Pay deposit — " + VibeBookApp.formatPi(deposit);
+            return;
+          }
+          document.getElementById("sign-state").textContent = session.guest ? "Guest (preview)" : "@" + session.username;
+        }
+        bookingRef = VibeBookApp.makeBookingRef();
+        const stageText = {
+          starting: "Starting the Pi payment…",
+          "awaiting-approval": "Waiting for the payment to be approved…",
+          "awaiting-completion": "Confirming the payment on the Pi blockchain…",
+          confirmed: "Deposit confirmed.",
+        };
+        try {
+          const result = await PiIntegration.createDepositPayment(
+            {
+              amount: deposit,
+              memo: "VibeBook deposit — " + dj.name + " on " + details.date,
+              metadata: { app: VIBEBOOK_CONFIG.appName, djId: dj.id, date: details.date, bookingRef, kind: "deposit" },
+              bookingRef,
+            },
+            (stage) => { if (stageText[stage]) statusEl.textContent = stageText[stage]; }
+          );
+          VibeBookApp.saveBooking({
+            ref: bookingRef,
+            djId: dj.id,
+            djName: dj.name,
+            date: details.date,
+            type: details.type,
+            hours: details.hours,
+            venue: details.venue,
+            notes: details.notes,
+            ratePi: dj.ratePi,
+            depositPi: deposit,
+            paymentId: result.paymentId,
+            txid: result.txid,
+            demo: result.demo,
+            status: result.demo ? "deposit-demo" : "deposit-paid",
+            by: session.guest ? "Guest (preview)" : "@" + session.username,
+            createdAt: new Date().toISOString(),
+          });
+          renderStep3(result.demo);
+        } catch (e) {
+          statusEl.textContent = "Payment did not complete: " + (e && e.message ? e.message : e);
+          statusEl.className = "status-line err";
+          payBtn.disabled = false;
+          payBtn.textContent = "Pay deposit — " + VibeBookApp.formatPi(deposit);
+        }
+      };
+    }
+
+    function renderStep3(demo) {
+      const mine = VibeBookApp.getBookings();
+      host.innerHTML =
+        stepIndicator(3) +
+        "<h1>Booking confirmed</h1>" +
+        "<p>" + VibeBookApp.esc(dj.name) + " is booked for <strong>" + VibeBookApp.formatDate(details.date) + "</strong> (" + VibeBookApp.esc(details.type) + ", " + VibeBookApp.esc(details.hours) + " hours, " + VibeBookApp.esc(details.venue) + ").</p>" +
+        "<div class='booking-ref'>" + VibeBookApp.esc(bookingRef) + "</div>" +
+        "<p>Deposit: <strong>" + VibeBookApp.formatPi(deposit) + "</strong> · Balance on the day: <strong>" + VibeBookApp.formatPi(dj.ratePi - deposit) + "</strong></p>" +
+        (demo
+          ? "<p><span class='demo-badge'>Demo deposit — no real Pi moved</span> This booking was recorded locally in demo mode. Once the backend is connected, deposits are verified on the Pi blockchain.</p>"
+          : "<p class='status-line ok'>Deposit paid in Pi and confirmed.</p>") +
+        "<p><a class='btn' href='browse.html'>Browse more DJs</a> <a class='btn secondary' href='index.html'>Back home</a></p>" +
+        "<h2>My bookings</h2>" +
+        (mine.length
+          ? mine.map((b) =>
+              "<div class='booking-item'><strong>" + VibeBookApp.esc(b.ref) + "</strong> — " + VibeBookApp.esc(b.djName) + " · " + VibeBookApp.formatDate(b.date) + " · Deposit " + VibeBookApp.formatPi(b.depositPi) + (b.demo ? " <span class='badge demo'>Demo</span>" : " <span class='badge anchor'>Paid</span>") + "<br><span class='muted small'>" + VibeBookApp.esc(b.type) + " · " + VibeBookApp.esc(b.venue) + "</span></div>").join("")
+          : "<p class='muted'>No bookings yet.</p>");
+    }
+
+    renderStep1();
+  });
+</script>
+</body>
+</html>
