@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="VibeBook is a DJ and event booking app for the Pi ecosystem. Find a DJ, pick a date, and pay your booking deposit in Pi.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<title>VibeBook — Book a DJ. Pay in Pi.</title>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img src="logo.svg" alt="VibeBook logo">
+    <span class="brand-name"><span data-app-name>VibeBook</span></span>
+  </a>
+  <nav class="main-nav" aria-label="Main navigation">
+    <a href="index.html" class="active">Home</a>
+    <a href="browse.html">Find a DJ</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
+  <div class="auth-area">
+    <span id="auth-label" class="auth-label"></span>
+    <button id="auth-btn" class="btn secondary" type="button">Sign in with Pi</button>
+  </div>
+</header>
+
+<div id="pi-banner" class="pi-banner" role="status"></div>
+
+<main class="container">
+  <section class="hero">
+    <h1 data-page-title="Book a DJ. Pay in Pi.">Book a DJ. <em>Pay in Pi.</em></h1>
+    <p class="lede">Find a DJ for your party, wedding or club night, pick a date, and lock it in with a deposit paid in Pi. No accounts to create, no card details — just Pi sign-in.</p>
+    <div class="cta-row">
+      <a class="btn big" href="browse.html">Find a DJ</a>
+      <a class="btn secondary big" href="dj.html?id=kingz">Meet DJ Kingz</a>
+    </div>
+  </section>
+
+  <section aria-label="How it works">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step-card">
+        <span class="num">1</span>
+        <h3>Find your DJ</h3>
+        <p>Browse DJ profiles by city and genre. See rates, sets and open dates before you decide.</p>
+      </div>
+      <div class="step-card">
+        <span class="num">2</span>
+        <h3>Pick a date</h3>
+        <p>Choose your event date and details. The deposit is 20% of the DJ's event rate.</p>
+      </div>
+      <div class="step-card">
+        <span class="num">3</span>
+        <h3>Pay the deposit in Pi</h3>
+        <p>Sign in with Pi and pay the deposit with Pi. Your booking is confirmed instantly.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Featured DJs">
+    <h2>Featured DJs</h2>
+    <div id="featured-djs" class="dj-grid"></div>
+    <p style="margin-top:16px"><a class="btn secondary" href="browse.html">Browse all DJs</a></p>
+  </section>
+
+  <section aria-label="Why Pi">
+    <h2>Why Pi</h2>
+    <div class="steps">
+      <div class="step-card">
+        <h3>One sign-in</h3>
+        <p>Sign in with your Pi account. VibeBook never asks for an email address or a password.</p>
+      </div>
+      <div class="step-card">
+        <h3>Pay in Pi</h3>
+        <p>Deposits and payments happen in Pi, on the Pi blockchain — fast, borderless, and verifiable.</p>
+      </div>
+      <div class="step-card">
+        <h3>Preview anywhere</h3>
+        <p>Not on Pi Browser yet? The whole app previews in any normal web browser through PiNet.</p>
+      </div>
+    </div>
+    <p class="muted small">VibeBook is a hackathon entry for Pi Next. It is built for the Pi ecosystem and follows the Mainnet Listing Requirements: Pi sign-in only, Pi-only payments, and no personal data collected beyond what a booking needs.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span data-app-name>VibeBook</span> — a Pi Next Hackathon entry. Book a DJ. Pay in Pi.<br>
+  <a href="privacy.html">Privacy Policy</a> · <a href="browse.html">Find a DJ</a>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="pi.js"></script>
+<script src="app.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const featured = document.getElementById("featured-djs");
+    const picks = [getDjById("kingz"), VIBEBOOK_DJS[1], VIBEBOOK_DJS[2]].filter(Boolean);
+    featured.innerHTML = picks.map((dj) => VibeBookApp.djCard(dj)).join("");
+  });
+</script>
+</body>
+</html>
