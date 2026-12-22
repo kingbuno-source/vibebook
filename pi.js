@@ -220,7 +220,7 @@ const PiIntegration = (() => {
       }
       const res = await fetch(VIBEBOOK_CONFIG.pi.backendUrl + "/api/verify", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-VibeBook-Network": VIBEBOOK_CONFIG.pi.sandbox ? "testnet" : "mainnet" },
         body: JSON.stringify({ accessToken }),
       });
       if (!res.ok) throw new Error("Backend verify failed: " + res.status);
@@ -236,7 +236,7 @@ const PiIntegration = (() => {
       }
       const res = await fetch(VIBEBOOK_CONFIG.pi.backendUrl + "/api/payments/approve", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: this.authHeader() },
+        headers: { "Content-Type": "application/json", Authorization: this.authHeader(), "X-VibeBook-Network": VIBEBOOK_CONFIG.pi.sandbox ? "testnet" : "mainnet" },
         body: JSON.stringify({ paymentId }),
       });
       if (!res.ok) throw new Error("Backend approve failed: " + res.status);
@@ -249,7 +249,7 @@ const PiIntegration = (() => {
       }
       const res = await fetch(VIBEBOOK_CONFIG.pi.backendUrl + "/api/payments/complete", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: this.authHeader() },
+        headers: { "Content-Type": "application/json", Authorization: this.authHeader(), "X-VibeBook-Network": VIBEBOOK_CONFIG.pi.sandbox ? "testnet" : "mainnet" },
         body: JSON.stringify({ paymentId, txid }),
       });
       if (!res.ok) throw new Error("Backend complete failed: " + res.status);
@@ -278,7 +278,7 @@ const PiIntegration = (() => {
     const backendReady = PiBackend.isConfigured();
     const sdkReady = await init();
 
-    if (sdkReady && sdkAvailable() && backendReady) {
+    if (sdkReady && sdkAvailable() && backendReady && isPiBrowser()) {
       // ---- REAL Pi payment (Phase 2: backend configured) ----
       return new Promise((resolve, reject) => {
         status("starting");
