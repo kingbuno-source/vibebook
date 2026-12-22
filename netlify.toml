@@ -1,0 +1,9 @@
+# VibeBook production (Mainnet) site + backend functions, Netlify free tier.
+[build]
+  publish = "."
+  functions = "netlify/functions"
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
