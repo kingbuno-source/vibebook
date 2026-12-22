@@ -1,0 +1,2 @@
+/health /.netlify/functions/pi-api 200
+/api/* /.netlify/functions/pi-api/:splat 200
