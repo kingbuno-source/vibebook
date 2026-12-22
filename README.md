@@ -182,3 +182,32 @@ the key is set on the deployed backend.
   or gold.
 - **PiNet:** every public page renders in a normal browser. A banner states
   plainly when Pi features need Pi Browser.
+
+## Update — 22 Dec 2026 (autonomous build run)
+
+- **Production (Mainnet) URL live: https://vibebook-kingz.netlify.app**
+  (Netlify free tier, site `vibebook-kingz`). Same codebase auto-detects
+  network by hostname: Netlify = Mainnet (`sandbox: false`),
+  GitHub Pages https://kingbuno-source.github.io/vibebook/ = Testnet
+  staging (`sandbox: true`). Each Pi app gets its own unique verified URL,
+  as Pi requires (an app's network cannot be changed after registration).
+- **Backend live on Netlify Functions (free tier):** `GET /health`,
+  `POST /api/verify`, `POST /api/payments/approve`,
+  `POST /api/payments/complete` (`netlify/functions/pi-api.mjs`, routed by
+  `_redirects`). Verified live 22 Dec 2026: `/health` 200
+  (`testnetKeyConfigured: false, mainnetKeyConfigured: false`),
+  bad-token `/api/verify` 401 from Pi's real `/me`, no-token approve 401.
+  Keys are read only from Netlify env vars `PI_SERVER_API_KEY_TESTNET` /
+  `PI_SERVER_API_KEY_MAINNET` (frontend sends `X-VibeBook-Network`).
+  Until Kingz pastes the console keys into Netlify env (never chat),
+  approve/complete return 503 by design.
+- Real `Pi.createPayment` now only runs inside Pi Browser; PiNet web
+  preview always uses the clearly-labelled demo deposit.
+- Demo DJ sample profiles no longer show invented ratings/reviews;
+  unavailable dates moved into Jan 2027; privacy policy updated for the
+  backend (22 Dec 2026); preview screenshots refreshed 1280×860.
+- Remaining Kingz-only console steps are listed in the submission pack
+  (register Mainnet app with the Netlify URL, upload icon, app wallet /
+  multisig application, paste Server API Keys into Netlify env, verify
+  URL ownership, publish demo video publicly, final submit before
+  Jan 5, 2027 23:59 PST).
