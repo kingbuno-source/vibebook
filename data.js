@@ -39,7 +39,7 @@ const VIBEBOOK_DJS = [
       { name: "Closing Set", desc: "Smooth wind-down tracks to end the night right." },
     ],
     setsNote: "Sample set list — Kingz to replace with his real sets.",
-    unavailableDates: ["2026-12-25", "2026-12-26", "2027-01-01"],
+    unavailableDates: ["2027-01-01", "2027-01-02"],
   },
   {
     id: "amara",
@@ -50,8 +50,8 @@ const VIBEBOOK_DJS = [
     state: "Lagos State",
     country: "Nigeria",
     genres: ["Afrobeats", "House"],
-    rating: 4.8,
-    reviews: 12,
+    rating: null, // sample profile — no invented reviews
+    reviews: 0,
     ratePi: 40,
     rateNote: "Sample rate (demo listing).",
     anchor: false,
@@ -63,7 +63,7 @@ const VIBEBOOK_DJS = [
       { name: "Lagos Nights", desc: "Afrobeats and street-pop back to back." },
     ],
     setsNote: "Sample set list.",
-    unavailableDates: ["2026-12-24", "2026-12-31"],
+    unavailableDates: ["2027-01-03"],
   },
   {
     id: "tunde",
@@ -74,8 +74,8 @@ const VIBEBOOK_DJS = [
     state: "Oyo State",
     country: "Nigeria",
     genres: ["Fuji", "Afrobeats"],
-    rating: 4.6,
-    reviews: 8,
+    rating: null, // sample profile — no invented reviews
+    reviews: 0,
     ratePi: 35,
     rateNote: "Sample rate (demo listing).",
     anchor: false,
@@ -87,7 +87,7 @@ const VIBEBOOK_DJS = [
       { name: "Owambe Mix", desc: "Party-starting Afrobeats for celebrations." },
     ],
     setsNote: "Sample set list.",
-    unavailableDates: ["2026-12-27"],
+    unavailableDates: ["2027-01-04"],
   },
   {
     id: "zee",
@@ -98,8 +98,8 @@ const VIBEBOOK_DJS = [
     state: "FCT",
     country: "Nigeria",
     genres: ["Amapiano", "Hip-Hop"],
-    rating: 4.9,
-    reviews: 21,
+    rating: null, // sample profile — no invented reviews
+    reviews: 0,
     ratePi: 45,
     rateNote: "Sample rate (demo listing).",
     anchor: false,
@@ -111,7 +111,7 @@ const VIBEBOOK_DJS = [
       { name: "Hip-Hop Hour", desc: "Old school and new school Hip-Hop." },
     ],
     setsNote: "Sample set list.",
-    unavailableDates: ["2026-12-25", "2027-01-01"],
+    unavailableDates: ["2027-01-01"],
   },
 ];
 
